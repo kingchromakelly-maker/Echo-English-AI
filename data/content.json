@@ -1,0 +1,25 @@
+{
+  "last_updated": "2026-04-06",
+  "ted_music": {
+    "title": "Why British Music Rules the World",
+    "video_url": "https://www.youtube.com/embed/dQw4w9WgXcQ",
+    "sentences": [
+      { "en": "Music is the universal language of mankind.", "zh": "音乐是人类通用的语言。" },
+      { "en": "British rock has shaped global culture for decades.", "zh": "几十年来，英国摇滚塑造了全球文化。" }
+    ]
+  },
+  "ielts": {
+    "title": "IELTS Academic Reading: The Future of Energy",
+    "sentences": [
+      { "en": "Sustainable energy sources are crucial for our planet's future.", "zh": "可持续能源对我们星球的未来至关重要。" },
+      { "en": "Researchers are focusing on hydrogen storage technology.", "zh": "研究人员正在专注于氢存储技术。" }
+    ]
+  },
+  "lifestyle": {
+    "title": "Healthy Habits for Modern Professionals",
+    "sentences": [
+      { "en": "Drinking enough water is essential for maintaining focus.", "zh": "喝足够的水对保持注意力至关重要。" },
+      { "en": "A balanced diet improves long-term well-being.", "zh": "均衡的饮食能改善长期的健康状况。" }
+    ]
+  }
+}

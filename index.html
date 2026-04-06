@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EchoEnglish AI - 听说练习</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .active-sentence { background-color: #fef3c7; border-left: 4px solid #f59e0b; }
+        .recording { animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+        .sentence-item { transition: all 0.2s ease; }
+        .control-box { transition: all 0.3s ease; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-900 font-sans pb-20">
+
+    <!-- 导航栏 -->
+    <nav class="bg-white shadow-sm p-4 sticky top-0 z-50 flex justify-between items-center">
+        <h1 class="text-xl font-bold text-indigo-600 italic">EchoEnglish <span class="text-gray-400 font-light">AI</span></h1>
+        <div class="flex space-x-2 bg-gray-100 p-1 rounded-lg">
+            <button onclick="toggleLang('en')" id="btn-en" class="text-xs px-3 py-1 bg-white shadow-sm rounded-md font-bold">EN</button>
+            <button onclick="toggleLang('zh')" id="btn-zh" class="text-xs px-3 py-1 rounded-md">中</button>
+        </div>
+    </nav>
+
+    <!-- 核心容器 -->
+    <div class="max-w-md mx-auto p-4">
+        
+        <!-- 视频/音频卡片 -->
+        <div class="bg-white rounded-2xl overflow-hidden shadow-sm mb-6 border">
+            <div class="aspect-video bg-indigo-900 relative">
+                <!-- 这里未来会嵌入 TED 的 YouTube 播放器 -->
+                <div class="absolute inset-0 flex flex-col items-center justify-center text-white text-center p-6">
+                    <div class="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center mb-4 backdrop-blur-md">
+                        <span class="text-3xl">▶️</span>
+                    </div>
+                    <p class="text-sm font-medium">TED Talk: Why British Music Rules the World</p>
+                </div>
+            </div>
+            <div class="p-4">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-[10px] bg-indigo-100 text-indigo-600 px-2 py-0.5 rounded-full font-bold uppercase">TED MUSIC</span>
+                    <span class="text-[10px] text-gray-400">Apr 6, 2026</span>
+                </div>
+                <h2 class="text-lg font-bold leading-tight">英国音乐在 TED 演讲中的独特魅力</h2>
+            </div>
+        </div>
+
+        <!-- 字幕列表 -->
+        <div class="space-y-4" id="script-container">
+            <!-- 句子卡片 1 -->
+            <div class="sentence-item p-4 rounded-xl border border-gray-100 bg-white shadow-sm cursor-pointer" onclick="activateSentence(this)">
+                <div class="flex justify-between items-start">
+                    <div class="flex-1">
+                        <p class="text-base font-semibold text-english leading-relaxed mb-1">Music is the universal language of mankind.</p>
+                        <p class="text-sm text-gray-400 text-chinese">音乐是人类通用的语言。</p>
+                    </div>
+                    <button class="text-indigo-400 p-1">🔊</button>
+                </div>
+                
+                <!-- 录音与评分控件 -->
+                <div class="mt-4 hidden control-box border-t pt-4">
+                    <div class="flex items-center justify-between">
+                        <button onclick="startRecording(this)" class="record-btn flex-1 bg-indigo-600 text-white py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2">
+                            <span>🎤</span> 模仿朗读
+                        </button>
+                        <div class="score-display ml-4 text-2xl font-black text-orange-500 hidden animate-bounce">--</div>
+                    </div>
+                    <p class="feedback-text text-[10px] text-gray-400 mt-2 italic text-center">点击按钮开始朗读，系统将为您打分</p>
+                </div>
+            </div>
+
+            <!-- 句子卡片 2 -->
+            <div class="sentence-item p-4 rounded-xl border border-gray-100 bg-white shadow-sm cursor-pointer" onclick="activateSentence(this)">
+                <div class="flex justify-between items-start">
+                    <div class="flex-1">
+                        <p class="text-base font-semibold text-english leading-relaxed mb-1">British rock has shaped global culture for decades.</p>
+                        <p class="text-sm text-gray-400 text-chinese">几十年来，英国摇滚塑造了全球文化。</p>
+                    </div>
+                    <button class="text-indigo-400 p-1">🔊</button>
+                </div>
+                
+                <div class="mt-4 hidden control-box border-t pt-4">
+                    <div class="flex items-center justify-between">
+                        <button onclick="startRecording(this)" class="record-btn flex-1 bg-indigo-600 text-white py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2">
+                            <span>🎤</span> 模仿朗读
+                        </button>
+                        <div class="score-display ml-4 text-2xl font-black text-orange-500 hidden animate-bounce">--</div>
+                    </div>
+                    <p class="feedback-text text-[10px] text-gray-400 mt-2 italic text-center">点击按钮开始朗读，系统将为您打分</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 底部导航 (响应式移动端) -->
+    <div class="fixed bottom-0 left-0 right-0 bg-white/80 backdrop-blur-lg border-t px-6 py-3 flex justify-between items-center z-50">
+        <div class="flex flex-col items-center gap-1 text-indigo-600">
+            <span class="text-xl">📺</span>
+            <span class="text-[10px] font-bold">TED</span>
+        </div>
+        <div class="flex flex-col items-center gap-1 text-gray-400">
+            <span class="text-xl opacity-50">📖</span>
+            <span class="text-[10px]">雅思</span>
+        </div>
+        <div class="flex flex-col items-center gap-1 text-gray-400">
+            <span class="text-xl opacity-50">🍎</span>
+            <span class="text-[10px]">生活</span>
+        </div>
+        <div class="flex flex-col items-center gap-1 text-gray-400">
+            <span class="text-xl opacity-50">⚙️</span>
+            <span class="text-[10px]">设置</span>
+        </div>
+    </div>
+
+    <script>
+        // 0. 动态加载每日内容
+        async function loadDailyContent() {
+            try {
+                const response = await fetch('data/content.json');
+                const data = await response.json();
+                
+                // 更新标题
+                document.querySelector('h2').innerText = data.ted_music.title;
+                
+                // 清空并加载句子
+                const container = document.getElementById('script-container');
+                container.innerHTML = '';
+                
+                data.ted_music.sentences.forEach(s => {
+                    const item = createSentenceItem(s.en, s.zh);
+                    container.appendChild(item);
+                });
+            } catch (error) {
+                console.error("加载数据失败:", error);
+            }
+        }
+
+        function createSentenceItem(en, zh) {
+            const div = document.createElement('div');
+            div.className = 'sentence-item p-4 rounded-xl border border-gray-100 bg-white shadow-sm cursor-pointer';
+            div.onclick = () => activateSentence(div);
+            div.innerHTML = `
+                <div class="flex justify-between items-start">
+                    <div class="flex-1">
+                        <p class="text-base font-semibold text-english leading-relaxed mb-1">${en}</p>
+                        <p class="text-sm text-gray-400 text-chinese">${zh}</p>
+                    </div>
+                    <button class="text-indigo-400 p-1">🔊</button>
+                </div>
+                <div class="mt-4 hidden control-box border-t pt-4">
+                    <div class="flex items-center justify-between">
+                        <button onclick="startRecording(this)" class="record-btn flex-1 bg-indigo-600 text-white py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2">
+                            <span>🎤</span> 模仿朗读
+                        </button>
+                        <div class="score-display ml-4 text-2xl font-black text-orange-500 hidden animate-bounce">--</div>
+                    </div>
+                </div>
+            `;
+            return div;
+        }
+
+        // 页面加载完成后执行
+        window.onload = loadDailyContent;
+        function toggleLang(lang) {
+            document.querySelectorAll('.text-english').forEach(el => el.style.display = (lang === 'zh' ? 'none' : 'block'));
+            document.querySelectorAll('.text-chinese').forEach(el => el.style.display = (lang === 'en' ? 'none' : 'block'));
+            
+            // 按钮样式切换
+            const btnEn = document.getElementById('btn-en');
+            const btnZh = document.getElementById('btn-zh');
+            if (lang === 'en') {
+                btnEn.classList.add('bg-white', 'shadow-sm');
+                btnZh.classList.remove('bg-white', 'shadow-sm');
+            } else {
+                btnZh.classList.add('bg-white', 'shadow-sm');
+                btnEn.classList.remove('bg-white', 'shadow-sm');
+            }
+        }
+
+        // 2. 句子激活逻辑
+        function activateSentence(el) {
+            document.querySelectorAll('.sentence-item').forEach(item => {
+                item.classList.remove('active-sentence', 'ring-2', 'ring-indigo-500');
+                item.querySelector('.control-box').classList.add('hidden');
+            });
+            el.classList.add('active-sentence', 'ring-2', 'ring-indigo-500');
+            el.querySelector('.control-box').classList.remove('hidden');
+        }
+
+        // 3. AI 语音打分核心逻辑
+        function startRecording(btn) {
+            const card = btn.closest('.sentence-item');
+            const targetText = card.querySelector('.text-english').innerText;
+            const scoreDisplay = card.querySelector('.score-display');
+            const feedbackText = card.querySelector('.feedback-text');
+            
+            // 检查浏览器兼容性
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                alert("当前环境不支持语音识别，请使用最新版 Chrome 浏览器。");
+                return;
+            }
+
+            const recognition = new SpeechRecognition();
+            recognition.lang = 'en-US';
+            recognition.interimResults = false;
+
+            // UI 状态更新
+            btn.classList.add('recording', 'bg-red-500');
+            btn.innerHTML = '<span>🔴</span> 正在听您说...';
+            scoreDisplay.classList.add('hidden');
+            feedbackText.innerText = "请清晰朗读上面的英文句子...";
+
+            recognition.start();
+
+            recognition.onresult = (event) => {
+                const result = event.results[0][0];
+                const transcript = result.transcript.toLowerCase();
+                const confidence = result.confidence; // 系统自带置信度
+                
+                // 模拟评分：将置信度与单词匹配结合
+                const targetClean = targetText.toLowerCase().replace(/[.,!?;]/g, "");
+                const score = calculateScore(transcript, targetClean, confidence);
+                
+                scoreDisplay.innerText = score;
+                scoreDisplay.classList.remove('hidden');
+                
+                if (score >= 90) {
+                    feedbackText.innerText = "完美！发音非常标准。";
+                    feedbackText.classList.replace('text-gray-400', 'text-green-500');
+                } else if (score >= 75) {
+                    feedbackText.innerText = "很棒，部分单词发音可更清晰。";
+                    feedbackText.classList.replace('text-gray-400', 'text-indigo-500');
+                } else {
+                    feedbackText.innerText = `加油！识别为: "${transcript}"`;
+                    feedbackText.classList.replace('text-gray-400', 'text-red-400');
+                }
+            };
+
+            recognition.onerror = () => {
+                feedbackText.innerText = "未听清，请重试";
+                btn.classList.remove('recording', 'bg-red-500');
+                btn.innerHTML = '<span>🎤</span> 模仿朗读';
+            };
+
+            recognition.onend = () => {
+                btn.classList.remove('recording', 'bg-red-500');
+                btn.innerHTML = '<span>🎤</span> 再次尝试';
+            };
+        }
+
+        // 评分算法：单词覆盖率 + 置信度
+        function calculateScore(text, target, confidence) {
+            const tWords = target.split(' ');
+            const rWords = text.split(' ');
+            let matchCount = 0;
+            tWords.forEach(w => { if (rWords.includes(w)) matchCount++; });
+            
+            const coverage = matchCount / tWords.length;
+            const finalScore = Math.round((coverage * 0.7 + confidence * 0.3) * 100);
+            return Math.min(Math.max(finalScore, 10), 99);
+        }
+    </script>
+</body>
+</html>
